@@ -108,7 +108,7 @@ class CodexSessionManager:
         for line in lines:
             try:
                 item = json.loads(line)
-            except json.JSONDecodeError as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 raise ValidationError("Codex session JSONL is invalid") from exc
             if isinstance(item, dict) and item.get("type") == "session_meta":
                 payload = item.get("payload")
