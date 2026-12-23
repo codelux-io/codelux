@@ -159,7 +159,8 @@ Using other AI coding clients alongside Claude Code and Codex, or debugging gate
 
 - **[11-Client AI Coding Config Generator](https://codelux.io/en/tools/config-generator/)** — 100% browser-local (no API key upload); generates exact JSON/TOML/YAML configs, Shell/PowerShell exports, and `curl` health probes for Claude Code, Codex CLI, Gemini CLI, Cursor, Cline, Roo Code, Windsurf, Aider, OpenCode, Kimi Code, and DeepSeek Harness.
 - **[Coding Agent Token Cost Calculator](https://codelux.io/en/tools/token-cost-calculator/)** — estimate per-session and monthly spend across prompt-caching ratios and frontier coding models.
-- **[Live Model Pricing & Capability Comparisons](https://codelux.io/en/compare/)** & **[Model Catalog](https://codelux.io/en/models/)** — side-by-side protocol, context window, and pricing comparisons.
+- **[Public Model Pricing Directory (34+ live models)](https://codelux.io/en/models/)** & **[Live Model vs. Model Comparisons (16 matchups)](https://codelux.io/en/compare/)** — side-by-side protocol, context window, and pricing comparisons.
+- **Machine-Readable Index:** [`llms.txt`](https://codelux.io/en/llms.txt) · [`llms-full.txt`](https://codelux.io/en/llms-full.txt)
 - **Client Setup & Troubleshooting Guides:**
   - [Claude Code Setup Guide](https://codelux.io/en/agents/claude-code/) · [OpenAI Codex CLI Setup Guide](https://codelux.io/en/agents/codex/)
   - [Fix Claude Code 401 / 404 & Invalid API Key Errors](https://codelux.io/en/blog/claude-code-401-404-invalid-api-key-fix/)
