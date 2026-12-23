@@ -159,7 +159,8 @@ codelux sync push --ssh user@host.example \
 
 - **[11 款 AI 编程客户端配置生成器](https://codelux.io/zh/tools/config-generator/)** — 100% 浏览器本地生成（无需输入或上传真实 API Key），一键输出 Claude Code、Codex CLI、Gemini CLI、Cursor、Cline、Roo Code、Windsurf、Aider、OpenCode、Kimi Code、DeepSeek Harness 的 JSON/TOML/YAML 配置、Shell/PowerShell 环境变量及 `curl` 连通探针。
 - **[AI 编程 Agent Token 成本计算器](https://codelux.io/zh/tools/token-cost-calculator/)** — 结合 Prompt Caching 缓存命中率，对比主流编程模型的单会话与月度账单。
-- **[模型实时价格与能力对比](https://codelux.io/zh/compare/)** & **[模型目录](https://codelux.io/zh/models/)** — 并排查看各模型协议支持、上下文窗口与价格差异。
+- **[公开模型价格目录（34+ 在线模型）](https://codelux.io/zh/models/)** & **[模型实时价格与能力对比（16 组对战）](https://codelux.io/zh/compare/)** — 并排查看各模型协议支持、上下文窗口与价格差异。
+- **机器可读索引（AI 检索）：** [`llms.txt`](https://codelux.io/zh/llms.txt) · [`llms-full.txt`](https://codelux.io/zh/llms-full.txt)
 - **客户端接入与报错排查指南：**
   - [Claude Code 接入指南](https://codelux.io/zh/agents/claude-code/) · [OpenAI Codex CLI 接入指南](https://codelux.io/zh/agents/codex/)
   - [Claude Code 401 / 404 与 Invalid API Key 报错排查](https://codelux.io/zh/blog/claude-code-401-404-invalid-api-key-fix/)
