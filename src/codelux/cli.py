@@ -1800,7 +1800,11 @@ def status(client: str, output_format: str) -> None:
             health = HealthState.HEALTHY
             if recovery_required:
                 health = HealthState.RECOVERY_REQUIRED
-            elif observed.state is ConfigState.UNKNOWN or expected != observed_provider:
+            elif (
+                observed.state in {ConfigState.UNKNOWN, ConfigState.EXTERNAL_OVERRIDE}
+                or (observed.state is ConfigState.CUSTOM and observed.provider_id is None)
+                or expected != observed_provider
+            ):
                 health = HealthState.DRIFTED
             rows.append(
                 {
