@@ -21,8 +21,11 @@ ALLOWED_COMMIT_IDENTITIES = {
     ("codelux-ai-dev", "316519841+codelux-ai-dev@users.noreply.github.com"),
     ("GitHub", "noreply@github.com"),
 }
-GITHUB_NOREPLY_EMAIL = re.compile(
-    r"^(?:[0-9]+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\[bot\])?@users\.noreply\.github\.com$"
+VALID_COMMIT_EMAIL = re.compile(r"^[A-Za-z0-9._%+-]+(?:\[bot\])?@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+FORBIDDEN_COMMIT_EMAIL = re.compile(
+    r"(?:^root@|@(?:[A-Za-z0-9-]+\.)*codelux\.io$"
+    r"|@(?:localhost|(?:[A-Za-z0-9-]+\.)*(?:local|lan|internal|localdomain|home\.arpa|invalid))$)",
+    re.IGNORECASE,
 )
 
 CONTENT_RULES = {
@@ -111,7 +114,15 @@ def check_content(files: list[str]) -> list[str]:
 def is_allowed_commit_identity(name: str, email: str) -> bool:
     if (name, email) in ALLOWED_COMMIT_IDENTITIES:
         return True
-    return bool(name.strip()) and bool(GITHUB_NOREPLY_EMAIL.fullmatch(email))
+    cleaned_name = name.strip()
+    cleaned_email = email.strip()
+    if not cleaned_name or not VALID_COMMIT_EMAIL.fullmatch(cleaned_email):
+        return False
+    if cleaned_name.lower() == "codelux-ai-dev" or cleaned_email.lower() == "noreply@github.com":
+        return False
+    if FORBIDDEN_COMMIT_EMAIL.search(cleaned_email):
+        return False
+    return True
 
 
 def check_commit_identities() -> list[str]:
@@ -127,10 +138,7 @@ def check_commit_identities() -> list[str]:
             ("committer", (committer_name, committer_email)),
         ):
             if not is_allowed_commit_identity(identity[0], identity[1]):
-                errors.append(
-                    f"unapproved commit {kind}: {identity[0]} <{identity[1]}> "
-                    "(use a GitHub noreply email address)"
-                )
+                errors.append(f"unapproved commit {kind}: {identity[0]} <{identity[1]}>")
     return errors
 
 
