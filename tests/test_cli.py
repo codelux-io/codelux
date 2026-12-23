@@ -1767,6 +1767,33 @@ def test_sync_transport_discover_projects_outputs_safe_candidates(
     assert json.loads(result.stdout_bytes) == [str(project)]
 
 
+@pytest.mark.parametrize(
+    "invalid_line",
+    [
+        b"{bad json}",
+        b'{"cwd":"C:/synthetic/wrong","note":"\xff"}',
+        b'{"cwd":"C:/synthetic/wrong","note":"\xed\xa0\x80"}',
+    ],
+    ids=["malformed-json", "invalid-utf8", "utf8-surrogate"],
+)
+def test_session_project_directories_skips_invalid_claude_records(
+    tmp_path: Path, invalid_line: bytes
+) -> None:
+    project = tmp_path / "café"
+    valid_line = json.dumps({"cwd": str(project)}, ensure_ascii=False).encode("utf-8")
+    files = {"claude/projects/example/session.jsonl": b"\n".join((invalid_line, valid_line))}
+
+    assert cli_module._session_project_directories(files) == (project,)
+
+
+def test_session_project_directories_accepts_claude_records_with_utf8_bom(tmp_path: Path) -> None:
+    project = tmp_path / "café"
+    record = json.dumps({"cwd": str(project)}, ensure_ascii=False).encode("utf-8-sig")
+    files = {"claude/projects/example/session.jsonl": b"{bad json}\n" + record}
+
+    assert cli_module._session_project_directories(files) == (project,)
+
+
 def test_sync_pull_applies_remote_provider_archive(tmp_path: Path, monkeypatch) -> None:
     source = tmp_path / "source"
     target = tmp_path / "target"
