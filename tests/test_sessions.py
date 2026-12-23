@@ -66,15 +66,21 @@ def test_shared_session_ignores_already_shared_and_supports_noop(tmp_path: Path)
     assert manager.prepare({"openai"}) is None
 
 
-def test_session_invalid_json_fails_closed(tmp_path: Path) -> None:
-    manager, session, _ = _fixture(tmp_path)
-    session.write_text("not-json\n")
-    try:
+@pytest.mark.parametrize("invalid_line", [b"not-json\n", b"\xff\n"], ids=["syntax", "encoding"])
+def test_session_invalid_json_fails_closed(tmp_path: Path, invalid_line: bytes) -> None:
+    manager, session, db = _fixture(tmp_path)
+    valid = session.read_bytes()
+    broken = session.with_name(f"rollout-2026-08-09T00-00-00-{SESSION_ID}.jsonl")
+    invalid = valid + invalid_line
+    broken.write_bytes(invalid)
+    index = db.read_bytes()
+
+    with pytest.raises(ValidationError, match="Codex session JSONL is invalid"):
         manager.prepare({"openai"})
-    except Exception as exc:
-        assert "JSONL" in str(exc)
-    else:
-        raise AssertionError("invalid session JSONL was accepted")
+
+    assert session.read_bytes() == valid
+    assert broken.read_bytes() == invalid
+    assert db.read_bytes() == index
 
 
 def test_merge_all_includes_unknown_and_removed_providers(tmp_path: Path) -> None:
