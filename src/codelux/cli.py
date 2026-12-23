@@ -491,8 +491,8 @@ def _claude_source_project(files: dict[str, bytes], slug: str) -> Optional[str]:
             continue
         for raw_line in content.splitlines():
             try:
-                record = json.loads(raw_line)
-            except json.JSONDecodeError:
+                record = json.loads(raw_line.decode("utf-8-sig"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
                 continue
             if isinstance(record, dict):
                 cwd = record.get("cwd")
