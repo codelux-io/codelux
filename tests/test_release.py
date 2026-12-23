@@ -79,24 +79,27 @@ def test_public_policy_allows_reserved_examples_and_public_endpoint(sample: str)
         ("codelux-ai-dev", "316519841+codelux-ai-dev" + "@" + "users.noreply.github.com"),
         ("GitHub", "noreply" + "@" + "github.com"),
         ("contributor", "123456+contributor" + "@" + "users.noreply.github.com"),
-        ("contributor", "contributor" + "@" + "users.noreply.github.com"),
+        ("contributor", "contributor" + "@" + "example.org"),
         ("github-actions[bot]", "41898282+github-actions[bot]" + "@" + "users.noreply.github.com"),
     ],
 )
-def test_public_policy_allows_github_noreply_commit_identities(name: str, email: str) -> None:
+def test_public_policy_allows_valid_contributor_commit_identities(name: str, email: str) -> None:
     assert public_policy.is_allowed_commit_identity(name, email)
 
 
 @pytest.mark.parametrize(
     ("name", "email"),
     [
-        ("operator", "operator" + "@" + "personal.invalid"),
+        ("root", "root" + "@" + "host.example"),
         ("maintainer", "maintainer" + "@" + "codelux.io"),
+        ("internal", "dev" + "@" + "internal." + "codelux.io"),
+        ("local-user", "dev" + "@" + "workstation.local"),
+        ("codelux-ai-dev", "wrong" + "@" + "example.com"),
         ("", "123456+contributor" + "@" + "users.noreply.github.com"),
         ("spoofed", "noreply" + "@" + "github.com"),
     ],
 )
-def test_public_policy_rejects_non_noreply_commit_identities(name: str, email: str) -> None:
+def test_public_policy_rejects_unsafe_commit_identities(name: str, email: str) -> None:
     assert not public_policy.is_allowed_commit_identity(name, email)
 
 
