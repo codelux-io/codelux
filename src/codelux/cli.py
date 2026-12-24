@@ -1991,13 +1991,19 @@ def update_provider(name: str, client: str, url: Optional[str], key_stdin: bool)
             url = str(click.prompt(f"{target} base URL", default=old.base_url, type=str))
         key = _read_secret(f"{target} API key", target, key_stdin)
         bindings = dict(provider.clients)
-        bindings[target] = ClientBinding(
+        binding = ClientBinding(
             url,
             key,
             old.wire_api,
             old.requires_openai_auth,
             old.enabled,
         )
+        for existing_name, existing in registry.providers.items():
+            if existing_name != name and existing.clients.get(target) == binding:
+                raise ValidationError(
+                    f"the {target} binding is already registered as Provider {existing_name}"
+                )
+        bindings[target] = binding
         providers = dict(registry.providers)
         providers[name] = ProviderRecord(name, bindings, provider.description)
         updated_registry = type(registry)(registry.schema_version, providers, registry.current)

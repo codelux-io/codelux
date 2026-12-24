@@ -2304,6 +2304,50 @@ def test_update_writes_active_provider_and_requires_restart(tmp_path: Path, monk
     assert settings["env"]["ANTHROPIC_AUTH_TOKEN"] == "new-secret"
 
 
+@pytest.mark.parametrize("name, duplicate", [("second", "first"), ("first", "second")])
+def test_update_rejects_duplicate_provider_binding(
+    tmp_path: Path, monkeypatch, name: str, duplicate: str
+) -> None:
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    home = _claude_home(tmp_path)
+    monkeypatch.setattr(ClaudeAdapter, "is_running", lambda self: ProcessState.NOT_RUNNING)
+    env = {"CODELUX_TEST_HOME": str(home)}
+    runner = CliRunner()
+    for provider in ("first", "second"):
+        added = runner.invoke(
+            main,
+            ["add", provider, "--url", f"https://{provider}.example", "--client", "claude"],
+            input=f"{provider}-test\n{provider}-test\n",
+            env=env,
+        )
+        assert added.exit_code == 0, added.output
+    root = home / ".codelux"
+    registry_path = root / "providers.json"
+    settings_path = home / ".claude" / "settings.json"
+    before_registry = registry_path.read_bytes()
+    before_settings = settings_path.read_bytes()
+
+    updated = runner.invoke(
+        main,
+        ["update", name, "--url", f"https://{duplicate}.example", "--client", "claude"],
+        input=f"{duplicate}-test\n{duplicate}-test\n",
+        env=env,
+    )
+
+    assert updated.exit_code != 0, updated.output
+    assert f"already registered as Provider {duplicate}" in updated.output
+    assert registry_path.read_bytes() == before_registry
+    assert settings_path.read_bytes() == before_settings
+    unchanged = runner.invoke(
+        main,
+        ["update", name, "--url", f"https://{name}.example", "--client", "claude"],
+        input=f"{name}-test\n{name}-test\n",
+        env=env,
+    )
+    assert unchanged.exit_code == 0, unchanged.output
+    assert runner.invoke(main, ["switch", "official", "--client", "claude"], env=env).exit_code == 0
+
+
 def test_status_ignores_legacy_config_and_uses_explicit_format(tmp_path: Path) -> None:
     home = _claude_home(tmp_path)
     root = home / ".codelux"
