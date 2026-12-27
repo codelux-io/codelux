@@ -2478,3 +2478,70 @@ def test_status_reports_registry_drift(tmp_path: Path, monkeypatch) -> None:
     result = runner.invoke(main, ["status", "--client", "claude", "--format", "json"], env=env)
     assert result.exit_code == 0
     assert json.loads(result.output)[0]["health"] == "drifted"
+
+
+@pytest.mark.parametrize(
+    "client,override",
+    [
+        ("claude", {"ANTHROPIC_BASE_URL": "https://external.example"}),
+        ("codex", {"OPENAI_API_KEY": "external-demo-key"}),
+    ],
+)
+def test_status_reports_external_override_without_registered_provider(
+    tmp_path: Path, monkeypatch, client: str, override: dict[str, str]
+) -> None:
+    home = _claude_home(tmp_path)
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    codex_dir = home / ".codex"
+    codex_dir.mkdir()
+    (codex_dir / "config.toml").write_text('model_provider = "openai"\n')
+    (codex_dir / "auth.json").write_text(
+        json.dumps({"auth_mode": "chatgpt", "tokens": {"access_token": "test-token"}})
+    )
+    monkeypatch.setattr(ClaudeAdapter, "is_running", lambda self: ProcessState.NOT_RUNNING)
+    monkeypatch.setattr(CodexAdapter, "is_running", lambda self: ProcessState.NOT_RUNNING)
+    env = {"CODELUX_TEST_HOME": str(home)}
+    runner = CliRunner()
+    command = ["status", "--client", client, "--format", "json"]
+
+    baseline = runner.invoke(main, command, env=env)
+    assert baseline.exit_code == 0, baseline.output
+    baseline_row = json.loads(baseline.output)[0]
+    assert baseline_row["state"] == "official_login"
+    assert baseline_row["health"] == "healthy"
+
+    result = runner.invoke(main, command, env={**env, **override})
+    assert result.exit_code == 0, result.output
+    row = json.loads(result.output)[0]
+    assert row["state"] == "external_override"
+    assert row["health"] == "drifted"
+    assert "unset" in row["repair"]
+
+
+def test_status_reports_unregistered_claude_provider_as_drifted(
+    tmp_path: Path, monkeypatch
+) -> None:
+    home = _claude_home(tmp_path)
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    settings = home / ".claude" / "settings.json"
+    settings.write_text(
+        json.dumps(
+            {
+                "env": {
+                    "ANTHROPIC_BASE_URL": "https://unregistered.example",
+                    "ANTHROPIC_AUTH_TOKEN": "demo-key",
+                }
+            }
+        )
+    )
+    monkeypatch.setattr(ClaudeAdapter, "is_running", lambda self: ProcessState.NOT_RUNNING)
+    result = CliRunner().invoke(
+        main,
+        ["status", "--client", "claude", "--format", "json"],
+        env={"CODELUX_TEST_HOME": str(home)},
+    )
+    assert result.exit_code == 0, result.output
+    row = json.loads(result.output)[0]
+    assert row["state"] == "custom" and row["provider_id"] is None
+    assert row["health"] == "drifted"
+    assert "add to adopt" in row["repair"]
