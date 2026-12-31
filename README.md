@@ -27,10 +27,13 @@ codelux add codelux-io --url https://codelux.io --client claude
 codelux status --client claude
 ```
 
-Switch Codex to the same Provider, or return Claude Code to its official configuration at any time:
+To use the same Provider with Codex, register and activate its separate client binding first
+(using a Codex-compatible base URL and API key). For a binding already registered for Codex,
+use `codelux switch codelux-io --client codex` instead. You can return Claude Code to its official
+configuration at any time:
 
 ```bash
-codelux switch codelux-io --client codex
+codelux add codelux-io --url https://codelux.io --client codex
 codelux switch official --client claude
 ```
 
@@ -87,7 +90,10 @@ codelux list
 # Register and activate a Provider for Claude Code (API key is prompted without echo)
 codelux add codelux-io --url https://codelux.io --client claude
 
-# Activate an already registered Provider for Codex
+# Register and activate the same Provider for Codex (a separate binding)
+codelux add codelux-io --url https://codelux.io --client codex
+
+# Switch Codex to a Provider whose Codex binding is already registered
 codelux switch codelux-io --client codex
 
 # Return Claude Code to its official configuration or login flow
