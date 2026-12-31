@@ -27,10 +27,11 @@ codelux add codelux-io --url https://codelux.io --client claude
 codelux status --client claude
 ```
 
-为 Codex 切换同一个 Provider，或随时将 Claude Code 恢复为官方配置：
+如需在 Codex 中使用同一个 Provider，请先注册并激活独立的客户端绑定（使用与 Codex 兼容的 Base URL 和 API Key）。
+如果已注册 Codex 绑定，则改用 `codelux switch codelux-io --client codex`。随时可以将 Claude Code 恢复为官方配置：
 
 ```bash
-codelux switch codelux-io --client codex
+codelux add codelux-io --url https://codelux.io --client codex
 codelux switch official --client claude
 ```
 
@@ -87,7 +88,10 @@ codelux list
 # 注册 Provider 并为 Claude Code 激活（输入 API Key 不回显）
 codelux add codelux-io --url https://codelux.io --client claude
 
-# 为 Codex 激活已注册的 Provider
+# 为 Codex 注册并激活同一个 Provider（独立绑定）
+codelux add codelux-io --url https://codelux.io --client codex
+
+# 将 Codex 切换到已注册 Codex 绑定的 Provider
 codelux switch codelux-io --client codex
 
 # 将 Claude Code 恢复到官方配置或官方登录流程
